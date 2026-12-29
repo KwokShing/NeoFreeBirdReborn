@@ -24,9 +24,6 @@ def contract():
     for name in ['kBHTT1TwitterUUID', 'kBHTEntryFactoryPrologue', 'kBHTBookmarksFactoryCase']:
         values = re.search(r'\b' + name + r'\[[^\]]*\]\s*=\s*\{([^}]+)\}', text)[1]
         result[name] = [int(n, 16) for n in re.findall(r'0x[0-9a-fA-F]+', values)]
-    support = (ROOT / 'src/Compatibility/BHTHostCompatibility.m').read_text(encoding='utf8')
-    for key in ['BHTTargetAppVersion', 'BHTTargetAppBuild']:
-        result[key] = re.search(r'\b' + key + r'\s*=\s*@"([^"]+)"', support)[1]
     return result
 
 
@@ -114,9 +111,6 @@ def validate_ipa(path):
         if len(plists) != 1:
             raise HostContractError('Expected one main app in the IPA')
         info = plistlib.loads(archive.read(plists[0]))
-        if info.get('CFBundleShortVersionString') != expected['BHTTargetAppVersion'] or \
-                str(info.get('CFBundleVersion')) != expected['BHTTargetAppBuild']:
-            raise HostContractError('This port requires X 12.40.1 build 1')
         if info.get('CFBundleIdentifier') != 'com.atebits.Tweetie2':
             raise HostContractError('Expected the original X bundle before packaging')
         prefix = plists[0].removesuffix('Info.plist')
