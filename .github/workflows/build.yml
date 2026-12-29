@@ -100,6 +100,13 @@ jobs:
             if brew tap | grep -qx 'aws/tap'; then
               brew untap --force aws/tap
             fi
+            # The Intel runner can ship a legacy openssl symlink where
+            # Homebrew needs to link openssl@3 for ldid.
+            brew_prefix=$(brew --prefix)
+            openssl_bin="$brew_prefix/bin/openssl"
+            if [[ -L "$openssl_bin" && "$openssl_bin" -ef "$brew_prefix/opt/openssl@1.1/bin/openssl" ]]; then
+              unlink "$openssl_bin"
+            fi
             HOMEBREW_NO_AUTO_UPDATE=1 brew install "${missing_formulas[@]}"
           else
             echo "Required Homebrew formulae are already installed."
